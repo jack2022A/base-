@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
   private LinearLayout root, content;
   private TextView connection;
   private EditText address, token;
-  private String base="", secret="CHANGE-ME-12345", page="connect";
+  private String base="", secret="", page="connect";
   private JSONObject snapshot=new JSONObject();
   private final ExecutorService io=Executors.newSingleThreadExecutor();
   private final android.os.Handler handler=new android.os.Handler();
@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
 
   @Override public void onCreate(Bundle state){
     super.onCreate(state); getWindow().setStatusBarColor(bg); getWindow().setNavigationBarColor(bg);
-    SharedPreferences p=getPreferences(0); base=p.getString("url",""); secret=p.getString("token",secret);
+    SharedPreferences p=getPreferences(0); base=p.getString("url",""); secret=p.getString("token","");
     shell(); showConnect(); handler.post(polling);
   }
   private void shell(){
@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
     c.addView(text("ENDEREÇO DO BRIDGE",10,muted,true));
     address=new EditText(this); address.setSingleLine(true); address.setTextColor(text); address.setHintTextColor(muted); address.setHint("http://192.168.1.20:8765"); address.setText(base); c.addView(address);
     c.addView(text("TOKEN DE ACESSO",10,muted,true));
-    token=new EditText(this); token.setSingleLine(true); token.setTextColor(text); token.setText(secret); c.addView(token);
+    token=new EditText(this); token.setSingleLine(true); token.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD); token.setTextColor(text); token.setHint("Token configurado no Bridge"); token.setText(secret); c.addView(token);
     TextView go=button("CONECTAR",()->connect()); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.topMargin=dp(10); c.addView(go,p); card(c);
     LinearLayout help=column(); help.setPadding(dp(15),dp(15),dp(15),dp(15)); help.setBackground(rounded(0xff0d1828));
     help.addView(text("COMO ENCONTRAR O IP",13,text,true));
@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
     help.addView(text("\nETAPA 1 • Conexão, transporte e leitura inicial das faixas.",12,green,true)); card(help);
   }
   private void connect(){
-    String s=address.getText().toString().trim(); if(!s.startsWith("http://")&&!s.startsWith("https://"))s="http://"+s;
+    String s=address.getText().toString().trim(); if(s.isEmpty()){Toast.makeText(this,"Informe o endereço do Bridge.",Toast.LENGTH_SHORT).show();return;} if(secret.trim().isEmpty()){Toast.makeText(this,"Informe o token definido no Bridge.",Toast.LENGTH_SHORT).show();return;} if(!s.startsWith("http://")&&!s.startsWith("https://"))s="http://"+s;
     while(s.endsWith("/"))s=s.substring(0,s.length()-1); base=s; secret=token.getText().toString().trim();
     getPreferences(0).edit().putString("url",base).putString("token",secret).apply(); refresh();
   }
