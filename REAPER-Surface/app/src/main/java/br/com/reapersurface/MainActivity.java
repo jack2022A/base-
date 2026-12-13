@@ -73,8 +73,13 @@ public class MainActivity extends Activity {
     help.addView(text("\nETAPA 1 • Conexão, transporte e leitura inicial das faixas.",12,green,true)); card(help);
   }
   private void connect(){
-    String s=address.getText().toString().trim(); if(s.isEmpty()){Toast.makeText(this,"Informe o endereço do Bridge.",Toast.LENGTH_SHORT).show();return;} if(secret.trim().isEmpty()){Toast.makeText(this,"Informe o token definido no Bridge.",Toast.LENGTH_SHORT).show();return;} if(!s.startsWith("http://")&&!s.startsWith("https://"))s="http://"+s;
-    while(s.endsWith("/"))s=s.substring(0,s.length()-1); base=s; secret=token.getText().toString().trim();
+    String s=address.getText().toString().trim();
+    String enteredToken=token.getText().toString().trim();
+    if(s.isEmpty()){Toast.makeText(this,"Informe o endereço do Bridge.",Toast.LENGTH_SHORT).show();return;}
+    if(enteredToken.isEmpty()){Toast.makeText(this,"Informe o token definido no Bridge.",Toast.LENGTH_SHORT).show();return;}
+    if(!s.startsWith("http://")&&!s.startsWith("https://"))s="http://"+s;
+    while(s.endsWith("/"))s=s.substring(0,s.length()-1);
+    base=s; secret=enteredToken;
     getPreferences(0).edit().putString("url",base).putString("token",secret).apply(); refresh();
   }
   private JSONObject call(String endpoint,JSONObject body)throws Exception{
