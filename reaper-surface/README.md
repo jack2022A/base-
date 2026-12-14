@@ -3,7 +3,8 @@
 Projeto Android para conectar ao REAPER Surface Bridge no Windows pela rede local.
 
 ## Compilação automática
-O workflow `.github/workflows/reaper-surface-apk.yml` compila o APK Debug no GitHub Actions ao receber push nesta branch. O artefato publicado chama-se `reaper-surface-debug-apk`.
+O arquivo `codemagic.yaml` configura a compilação do APK Debug no Codemagic para pushes na branch `reaper-surface-apk`. O artefato é `app-debug.apk`.
+O workflow `.github/workflows/reaper-surface-apk.yml` também permanece disponível como rota alternativa pelo GitHub Actions.
 
 ## Requisitos
 - Android 10 ou superior.
