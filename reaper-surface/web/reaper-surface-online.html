@@ -48,14 +48,14 @@ function render(){
  }).join("");
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function refresh(){tracks={};if(typeof wwr_req==="function")wwr_req("NTRACK;TRACK;TRANSPORT");}
+function refresh(){tracks={};if(typeof wwr_req==="function"){wwr_req("NTRACK;TRACK;TRANSPORT");}}
 function startSurface(){
  const status=document.getElementById("status");
  if(typeof wwr_start!=="function"){status.textContent="ERRO: main.js não carregou";return}
  if(typeof wwr_req!=="function"||typeof wwr_req_recur!=="function"){status.textContent="ERRO: API Web Remote indisponível";return}
- wwr_req_recur("NTRACK;TRACK;TRANSPORT",500);
  wwr_start();
- refresh();
+ wwr_req("NTRACK;TRACK;TRANSPORT");
+ wwr_req_recur("NTRACK;TRACK;TRANSPORT",1000);
  window.setTimeout(()=>{
   if(replyCount===0){status.textContent="Sem resposta do Web Remote (/_/). Verifique se a interface foi aberta pelo servidor Web do REAPER."}
   else if(Object.keys(tracks).length===0){status.textContent="Web Remote respondeu, mas não retornou faixas."}
