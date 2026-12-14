@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16"><title>REAPER Surface Online</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#111d2d;--line:#29415e;--text:#edf6ff;--muted:#8da4c0;--cyan:#25d9ed;--green:#39d98a;--red:#ff607c;--amber:#ffc15a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1c4260,transparent 55%),var(--bg);color:var(--text);font:14px system-ui,Segoe UI,Arial}
+header{position:sticky;top:0;z-index:5;background:#080d16ed;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.brand{font-weight:900;letter-spacing:.12em}.brand b{color:var(--cyan)}#status{margin-left:auto;color:var(--amber)}#status.ok{color:var(--green)}
+main{padding:14px;max-width:1600px;margin:auto}.transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:14px;margin-bottom:12px}.transport button,.channel button{border:1px solid var(--line);background:#1b2b40;color:var(--text);border-radius:9px;padding:9px 13px;font-weight:700}.transport .play{background:#087eaa}.clock{margin-left:auto;color:var(--cyan);font:700 15px ui-monospace,monospace}
+.info{color:var(--muted);font-size:12px;margin:8px 2px 12px}.channels{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px}.channel{background:linear-gradient(180deg,#17283d,#101a29);border:1px solid var(--line);border-radius:13px;padding:11px;min-width:0}.name{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sub{font-size:10px;color:var(--muted);margin:3px 0 8px}.meter{height:6px;background:#25364b;border-radius:9px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#35d58a,#ffc15a,#ff607c)}.faderbox{height:180px;display:flex;justify-content:center;align-items:center;gap:12px}.fader{height:155px;writing-mode:vertical-lr;direction:rtl;accent-color:var(--cyan);width:30px}.db{font:12px ui-monospace,monospace;color:var(--cyan);min-width:48px}.pan{width:100%;accent-color:#4285ff}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}.buttons button{padding:7px 2px;font-size:11px}.buttons .on{border-color:var(--cyan);color:var(--cyan);background:#12394a}.buttons .mute.on{border-color:var(--red);color:#fff;background:#67263a}.buttons .solo.on{border-color:var(--amber);color:#fff;background:#5b491d}
+@media(max-width:520px){main{padding:8px}.channels{grid-template-columns:repeat(2,minmax(0,1fr))}.channel{padding:8px}.faderbox{height:150px}.fader{height:128px}}
+</style>
+<script src="main.js"></script>
+<script>
+let tracks={},playState=0,position="00:00";
+function send(s){if(typeof wwr_req==="function")wwr_req(s)}
+function wwr_onreply(results){
+ for(const line of results.split("\n")){
+  const t=line.split("\t"); if(t[0]==="TRACK"&&t.length>=8){
+   const i=Number(t[1]);tracks[i]={index:i,name:t[2]||("Track "+i),flags:Number(t[3])||0,vol:Number(t[4])||0,pan:Number(t[5])||0,peak:Number(t[6])||0,meter:Number(t[7])||0};
+  }else if(t[0]==="TRANSPORT"){playState=Number(t[1])||0;position=t[4]||t[2]||"00:00";}
+ }
+ render();const s=document.getElementById("status");s.textContent="● REAPER conectado";s.className="ok";document.getElementById("clock").textContent=position;
+}
+function db(v){return v<=0?-60:Math.max(-60,20*Math.log10(v))}
+function amp(v){return Math.pow(10,Number(v)/20)}
+function render(){
+ const root=document.getElementById("channels");const list=Object.values(tracks).sort((a,b)=>a.index-b.index);
+ if(!list.length){root.innerHTML='<div class="info">Aguardando dados das faixas do REAPER…</div>';return}
+ root.innerHTML=list.map(t=>{
+ const mute=!!(t.flags&8),solo=!!(t.flags&16),arm=!!(t.flags&64),level=Math.max(0,Math.min(100,(t.meter+600)/6));
+ return '<article class="channel" data-index="'+t.index+'"><div class="name">'+esc(t.name)+'</div><div class="sub">'+(t.index===0?'MASTER':'FAIXA '+t.index)+'</div><div class="meter"><i style="width:'+level+'%"></i></div><div class="faderbox"><input class="fader" aria-label="Volume '+esc(t.name)+'" type="range" min="-60" max="12" step=".1" value="'+db(t.vol)+'" oninput="this.nextElementSibling.textContent=Number(this.value).toFixed(1)+' dB'" onchange="send('+'\'SET/TRACK/'+t.index+'/VOL/'+amp(this.value)+'\''+')"><output class="db">'+db(t.vol).toFixed(1)+' dB</output></div><div class="sub">PAN</div><input class="pan" type="range" min="-1" max="1" step=".01" value="'+t.pan+'" onchange="send(\'SET/TRACK/'+t.index+'/PAN/'+this.value+'\')"><div class="buttons"><button class="mute '+(mute?'on':'')+'" onclick="send(\'SET/TRACK/'+t.index+'/MUTE/'+(mute?0:1)+'\')">MUTE</button><button class="solo '+(solo?'on':'')+'" onclick="send(\'SET/TRACK/'+t.index+'/SOLO/'+(solo?0:1)+'\')">SOLO</button><button class="'+(arm?'on':'')+'" onclick="send(\'SET/TRACK/'+t.index+'/RECARM/'+(arm?0:1)+'\')">ARM</button></div></article>';
+ }).join("");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refresh(){tracks={};send("TRACK;TRANSPORT")}
+function startSurface(){
+ if(typeof wwr_start!=="function"){document.getElementById("status").textContent="main.js não encontrado";return}
+ wwr_start();refresh();wwr_req_recur("TRACK;TRANSPORT",500);
+}
+window.addEventListener("load",()=>{startSurface()});
+</script>
+</head>
+<body>
+<header><div class="brand">REAPER <b>SURFACE</b> <small>ONLINE</small></div><span id="status">● conectando…</span><button onclick="refresh()">↻ Atualizar</button></header>
+<main><section class="transport"><button onclick="send('1016')">■ STOP</button><button class="play" onclick="send('1007')">▶ PLAY</button><button onclick="send('1013')">● REC</button><button onclick="send('SET/REPEAT/-1')">↻ LOOP</button><span class="clock" id="clock">00:00</span></section><div class="info">Controle direto pelo Web Remote nativo do REAPER • atualiza a cada 500 ms • mesma rede Wi-Fi</div><section id="channels" class="channels"><div class="info">Carregando mixer…</div></section></main>
+</body></html>
