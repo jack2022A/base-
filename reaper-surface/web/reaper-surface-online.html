@@ -18,7 +18,7 @@ function send(s){if(typeof wwr_req==="function")wwr_req(s)}
 function wwr_onreply(results){
  for(const line of results.split("\n")){
   const t=line.split("\t"); if(t[0]==="TRACK"&&t.length>=8){
-   const i=Number(t[1]);tracks[i]={index:i,name:t[2]||("Track "+i),flags:Number(t[3])||0,vol:Number(t[4])||0,pan:Number(t[5])||0,peak:Number(t[6])||0,meter:Number(t[7])||0};
+   const i=Number(t[1]);tracks[i]={index:i,name:t[2]||("Track "+i),flags:Number(t[3])||0,vol:Number(t[4])||0,pan:Number(t[5])||0,peak:Number(t[6])||0,meter:Number(t[6])||-600};
   }else if(t[0]==="TRANSPORT"){playState=Number(t[1])||0;position=t[4]||t[2]||"00:00";}
  }
  render();const s=document.getElementById("status");s.textContent="● REAPER conectado";s.className="ok";document.getElementById("clock").textContent=position;
