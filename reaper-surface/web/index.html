@@ -35,11 +35,11 @@ async function connect(){
  localStorage.setItem('rs-host',base);
  try{
   const h=await fetch(base+'/api/health',{cache:'no-store'});if(!h.ok)throw Error('Bridge HTTP '+h.status);
-  connected=true;$('#dot').classList.add('ok');$('#conn').textContent='Bridge autenticado';$('#health').textContent='Autenticado • porta 8080';$('#hint').textContent='Conectado sem autenticação. Controles enviados à fila do ReaScript.';await loadSnapshot();
+  connected=true;$('#dot').classList.add('ok');$('#conn').textContent='Bridge conectado';$('#health').textContent='Conectado • porta 8080';$('#hint').textContent='Conectado sem autenticação. Controles enviados à fila do ReaScript.';await loadSnapshot();
  }catch(e){connected=false;$('#dot').classList.remove('ok');$('#conn').textContent='Falha de conexão';$('#health').textContent=e.message;$('#hint').textContent=e.message;}
 }
 async function sendCommand(type,trackGuid='',fxIndex='',paramIndex='',value=''){
- if(!connected){$('#hint').textContent='Conecte e autentique o Bridge primeiro.';return;}
+ if(!connected){$('#hint').textContent='Conecte ao Bridge primeiro.';return;}
  try{const r=await request('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,trackGuid,fxIndex,paramIndex,value})});const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);$('#hint').textContent='Comando enviado: '+type+' • fila '+d.id;}
  catch(e){$('#hint').textContent='Falha ao enviar '+type+': '+e.message;}
 }
