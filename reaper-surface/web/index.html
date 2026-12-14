@@ -61,8 +61,8 @@ button,input{font:inherit}button{cursor:pointer;color:var(--text);background:var
 </main>
 <script>
 const $=s=>document.querySelector(s);
-let base=localStorage.getItem('rs-host')||'http://192.168.15.2:8080',snapshot=null,selectedGuid=null,selectedFxIndex=null,connected=false;
-$('#host').value=base;$('#mixerAddress').textContent=base;
+let base=localStorage.getItem('rs-host')||((location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8080'),snapshot=null,selectedGuid=null,selectedFxIndex=null,connected=false;
+$('#host').value=base;$('#mixerAddress').textContent=base;$('#hint').textContent='Endereço detectado automaticamente a partir do servidor que abriu esta página.';
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['mixer','fx','plugin','routing','session'].forEach(t=>$('#'+t).classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='fx')renderFx();if(b.dataset.tab==='plugin')renderPlugin();}));
 async function request(path,options={}){return fetch(base+path,{...options,headers:{...(options.headers||{})},cache:'no-store'});}
 async function connect(){base=$('#host').value.trim().replace(/\/$/,'');if(!/^https?:\/\//i.test(base)){$('#conn').textContent='Endereço inválido';return;}localStorage.setItem('rs-host',base);try{const h=await fetch(base+'/api/health',{cache:'no-store'});if(!h.ok)throw Error('Bridge HTTP '+h.status);connected=true;$('#dot').classList.add('ok');$('#conn').textContent='Bridge conectado';$('#health').textContent='Online • 8080';$('#mixerState').textContent='Online';$('#hint').textContent='Conectado sem autenticação. Controles enviados à fila do ReaScript.';await loadSnapshot();}catch(e){connected=false;$('#dot').classList.remove('ok');$('#conn').textContent='Falha de conexão';$('#health').textContent='Offline';$('#mixerState').textContent='Offline';$('#hint').textContent=e.message;}}
