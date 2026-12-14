@@ -1,58 +1,47 @@
-# REAPER Surface Online — instalador de interface personalizada
-# Instala apenas a página customizada na pasta User pages do REAPER.
-# Não substitui index.html nem altera a interface nativa original.
+# REAPER Surface Online - instalador corrigido para User pages
+# Seleciona a pasta aberta pelo botão "User pages..." no REAPER.
 $ErrorActionPreference = 'Stop'
-$RepoBase = 'https://raw.githubusercontent.com/jack2022A/base-/reaper-surface-apk/reaper-surface/web'
-$PageName = 'REAPER_Surface_Online.html'
-$Resource = Join-Path $env:APPDATA 'REAPER'
-$UserPages = Join-Path $Resource 'reaper_www_root'
-$Destination = Join-Path $UserPages $PageName
-$Temp = Join-Path $env:TEMP $PageName
+$uri = 'https://raw.githubusercontent.com/jack2022A/base-/reaper-surface-apk/reaper-surface/web/reaper-surface-online.html'
+$destName = 'REAPER_Surface_Online.html'
+Add-Type -AssemblyName System.Windows.Forms
 
+Write-Host 'REAPER Surface - instalacao da pagina personalizada' -ForegroundColor Cyan
 Write-Host ''
-Write-Host '============================================' -ForegroundColor Cyan
-Write-Host '   REAPER SURFACE — INSTALADOR PERSONALIZADO' -ForegroundColor Cyan
-Write-Host '============================================' -ForegroundColor Cyan
+Write-Host 'No REAPER, clique em Control/OSC/web > Web browser interface > User pages...'
+Write-Host 'Na janela de selecao abaixo, escolha EXATAMENTE a pasta que foi aberta pelo REAPER.'
 Write-Host ''
 
-if (-not (Test-Path $Resource)) {
-  $portable = Read-Host 'Pasta padrão não encontrada. Informe a pasta de recursos do REAPER (Options > Show REAPER resource path)'
-  if ([string]::IsNullOrWhiteSpace($portable) -or -not (Test-Path $portable)) {
-    throw 'Pasta de recursos inválida. Nenhum arquivo foi alterado.'
-  }
-  $Resource = $portable
-  $UserPages = Join-Path $Resource 'reaper_www_root'
-  $Destination = Join-Path $UserPages $PageName
+$dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+$dlg.Description = 'Selecione a pasta User pages aberta pelo botao do REAPER'
+$dlg.ShowNewFolderButton = $false
+if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) {
+  Write-Host 'Instalacao cancelada. Nenhum arquivo foi alterado.' -ForegroundColor Yellow
+  exit 0
 }
-New-Item -ItemType Directory -Force -Path $UserPages | Out-Null
+$folder = $dlg.SelectedPath
+if (-not (Test-Path $folder -PathType Container)) { throw 'Pasta selecionada nao existe.' }
 
-Write-Host '[1/4] Baixando a interface REAPER Surface...' -ForegroundColor Yellow
-Invoke-WebRequest -Uri "$RepoBase/reaper-surface-online.html" -OutFile $Temp -UseBasicParsing
-if ((Get-Item $Temp).Length -lt 3000) { throw 'Download incompleto. Instalação cancelada.' }
+$temp = Join-Path $env:TEMP $destName
+Invoke-WebRequest -Uri $uri -OutFile $temp -UseBasicParsing
+if (-not (Test-Path $temp) -or (Get-Item $temp).Length -lt 3000) { throw 'Download incompleto; instalacao cancelada.' }
 
-if (Test-Path $Destination) {
-  $backup = "$Destination.bak-$(Get-Date -Format yyyyMMdd-HHmmss)"
-  Copy-Item $Destination $backup
-  Write-Host "Backup criado: $backup" -ForegroundColor DarkYellow
+$target = Join-Path $folder $destName
+if (Test-Path $target) {
+  $backup = "$target.bak_$(Get-Date -Format yyyyMMdd_HHmmss)"
+  Copy-Item $target $backup
+  Write-Host "Backup criado: $backup" -ForegroundColor Yellow
 }
-Copy-Item $Temp $Destination -Force
+Copy-Item $temp $target -Force
 
-Write-Host '[2/4] Página personalizada instalada:' -ForegroundColor Green
-Write-Host $Destination
 Write-Host ''
-Write-Host '[3/4] Configuração no REAPER:' -ForegroundColor Yellow
-Write-Host '1. Abra REAPER > Options > Preferences > Control/OSC/web.'
-Write-Host '2. Clique Add e selecione Web browser interface.'
-Write-Host '3. Marque Run web server on port e use 8080 (ou outra porta livre).'
-Write-Host '4. Em Default interface, selecione REAPER_Surface_Online.html.'
-Write-Host '5. Clique Apply settings e depois OK.'
-Write-Host '6. Anote o Access URL mostrado pelo REAPER.'
+Write-Host 'PAGINA INSTALADA:' -ForegroundColor Green
+Write-Host $target -ForegroundColor Green
 Write-Host ''
-Write-Host '[4/4] Acesso pelo celular:' -ForegroundColor Yellow
-Write-Host 'Conecte o Android à mesma rede Wi-Fi e abra:'
-Write-Host 'http://IP-DO-PC:8080/REAPER_Surface_Online.html'
+Write-Host 'VOLTE AO REAPER:' -ForegroundColor Cyan
+Write-Host '1. Feche a janela User pages e volte a Control Surface Settings.'
+Write-Host '2. Abra Default interface e selecione REAPER_Surface_Online.html.'
+Write-Host '3. Mantenha Run web server marcado e porta 8080.'
+Write-Host '4. Clique Apply settings e depois OK.'
+Write-Host '5. Use o Access URL mostrado pelo REAPER, acrescentando /REAPER_Surface_Online.html se necessario.'
 Write-Host ''
-Write-Host 'IMPORTANTE: o REAPER precisa permanecer aberto.'
-Write-Host 'No Firewall, permita o REAPER em rede Privada. Não exponha a porta à Internet.'
-Write-Host ''
-Write-Host 'Instalação concluída. A interface é uma página personalizada, não a tela nativa.'
+Write-Host 'No Android, use o mesmo Wi-Fi do computador. Nao exponha a porta 8080 a internet.'
