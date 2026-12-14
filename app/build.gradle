@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.com.reapersurface'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.com.reapersurface'
+        minSdk 29
+        targetSdk 35
+        versionCode 3
+        versionName '0.3.1'
+    }
+}
