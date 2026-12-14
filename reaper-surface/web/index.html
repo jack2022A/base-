@@ -13,30 +13,29 @@ button,input{font:inherit}button{cursor:pointer;color:inherit;background:var(--p
 <body>
 <header class="top"><div class="brand">REAPER <b>SURFACE</b> <span class="muted">WEB</span></div><div class="status"><i class="dot" id="dot"></i><span id="conn">Bridge desconectado</span></div><button id="reconnect">Reconectar</button></header>
 <main class="wrap">
-<div class="toolbar"><input id="host" placeholder="http://IP_DO_PC:8080" aria-label="Endereço do Bridge"><input id="token" type="password" autocomplete="off" placeholder="Token do Bridge" aria-label="Token de acesso"><button class="primary" id="connect">Conectar</button><span class="muted" id="project">Projeto: aguardando REAPER</span></div>
+<div class="toolbar"><input id="host" placeholder="http://IP_DO_PC:8080" aria-label="Endereço do Bridge"><button class="primary" id="connect">Conectar</button><span class="muted" id="project">Projeto: aguardando REAPER</span></div>
 <div class="transport"><button data-transport="transport.stop">■ Stop</button><button data-transport="transport.play" class="primary">▶ Play</button><button data-transport="transport.pause">Ⅱ Pause</button><button data-transport="transport.record">● REC</button><span class="muted" id="tempo">-- BPM</span></div>
 <nav class="tabs"><button class="active" data-tab="mixer">Mixer</button><button data-tab="fx">Racks / FX</button><button data-tab="routing">Roteamento</button><button data-tab="session">Sessão</button></nav>
 <section id="mixer"><div class="section-head"><h2>Mixer</h2><span class="muted" id="track-count">0 canais</span></div><div class="grid" id="channels"><div class="notice">Conecte ao Bridge para carregar os canais.</div></div></section>
 <section id="fx" class="hidden"><div class="section-head"><h2>Racks e efeitos</h2><span class="muted" id="fx-track">Selecione um canal</span></div><div class="cards" id="fxlist"><div class="card">Selecione uma faixa no mixer.</div></div></section>
 <section id="routing" class="hidden"><div class="section-head"><h2>Roteamento</h2></div><div class="notice">O script Lua enviado ainda não exporta sends, receives ou saídas físicas no snapshot e não possui comandos de roteamento. Este módulo fica reservado para a próxima ampliação do Bridge.</div></section>
 <section id="session" class="hidden"><div class="section-head"><h2>Sessão</h2></div><div class="cards"><div class="card"><h3>Conexão</h3><div id="health">Ainda não conectado.</div></div><div class="card"><h3>Projeto ativo</h3><div id="project-detail" class="muted">Aguardando dados.</div><h3 style="margin-top:14px">Estado</h3><div id="session-detail" class="muted">Aguardando dados.</div></div></div></section>
-<div class="notice" id="hint">Informe o endereço do computador e o token do arquivo token.txt. O token fica apenas nesta sessão do navegador.</div>
+<div class="notice" id="hint">Informe o endereço do computador. A conexão está sem autenticação; utilize somente em uma rede local confiável.</div>
 <div class="footer">REAPER Surface Web • rede local • porta 8080</div>
 </main>
 <script>
 const $=s=>document.querySelector(s);
-let base=localStorage.getItem('rs-host')||'http://192.168.15.2:8080',token='',snapshot=null,selectedGuid=null,connected=false;
+let base=localStorage.getItem('rs-host')||'http://192.168.15.2:8080',snapshot=null,selectedGuid=null,connected=false;
 $('#host').value=base;
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['mixer','fx','routing','session'].forEach(t=>$('#'+t).classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='fx')renderFx();}));
-async function request(path,options={}){return fetch(base+path,{...options,headers:{...(options.headers||{}),'X-Surface-Token':token},cache:'no-store'});}
+async function request(path,options={}){return fetch(base+path,{...options,headers:{...(options.headers||{})},cache:'no-store'});}
 async function connect(){
- base=$('#host').value.trim().replace(/\/$/,'');token=$('#token').value.trim();
- if(!/^https?:\/\//i.test(base)||!token){$('#conn').textContent='Informe endereço e token';return;}
+ base=$('#host').value.trim().replace(/\/$/,'');
+ if(!/^https?:\/\//i.test(base)){$('#conn').textContent='Informe o endereço do Bridge';return;}
  localStorage.setItem('rs-host',base);
  try{
   const h=await fetch(base+'/api/health',{cache:'no-store'});if(!h.ok)throw Error('Bridge HTTP '+h.status);
-  const p=await fetch(base+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});const paired=await p.json();if(!p.ok||!paired.ok)throw Error(paired.error||'Token inválido');
-  connected=true;$('#dot').classList.add('ok');$('#conn').textContent='Bridge autenticado';$('#health').textContent='Autenticado • porta 8080';$('#hint').textContent='Conexão autenticada. Controles enviados à fila do ReaScript.';await loadSnapshot();
+  connected=true;$('#dot').classList.add('ok');$('#conn').textContent='Bridge autenticado';$('#health').textContent='Autenticado • porta 8080';$('#hint').textContent='Conectado sem autenticação. Controles enviados à fila do ReaScript.';await loadSnapshot();
  }catch(e){connected=false;$('#dot').classList.remove('ok');$('#conn').textContent='Falha de conexão';$('#health').textContent=e.message;$('#hint').textContent=e.message;}
 }
 async function sendCommand(type,trackGuid='',fxIndex='',paramIndex='',value=''){
