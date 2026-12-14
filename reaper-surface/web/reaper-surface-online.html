@@ -15,13 +15,27 @@ main{padding:14px;max-width:1600px;margin:auto}.transport{display:flex;gap:8px;a
 <script>
 let tracks={},playState=0,position="00:00";
 function send(s){if(typeof wwr_req==="function")wwr_req(s)}
+let replyCount=0,trackCount=0;
 function wwr_onreply(results){
- for(const line of results.split("\n")){
-  const t=line.split("\t"); if(t[0]==="TRACK"&&t.length>=8){
-   const i=Number(t[1]);tracks[i]={index:i,name:t[2]||("Track "+i),flags:Number(t[3])||0,vol:Number(t[4])||0,pan:Number(t[5])||0,peak:Number(t[6])||0,meter:Number(t[6])||-600};
-  }else if(t[0]==="TRANSPORT"){playState=Number(t[1])||0;position=t[4]||t[2]||"00:00";}
+ replyCount++;
+ const lines=String(results||"").replace(/\\r/g,"").split("\\n");
+ for(const line of lines){
+  if(!line) continue;
+  const t=line.split("\\t");
+  if(t[0]==="TRACK" && t.length>=8){
+   const i=Number(t[1]);
+   tracks[i]={index:i,name:t[2]||("Track "+i),flags:Number(t[3])||0,vol:Number(t[4])||0,pan:Number(t[5])||0,peak:Number(t[6])||-600,meter:Number(t[7])||-600};
+  }else if(t[0]==="NTRACK"){
+   trackCount=Number(t[1])||0;
+  }else if(t[0]==="TRANSPORT"){
+   playState=Number(t[1])||0;position=t[4]||t[2]||"00:00";
+  }
  }
- render();const s=document.getElementById("status");s.textContent="● REAPER conectado";s.className="ok";document.getElementById("clock").textContent=position;
+ render();
+ const s=document.getElementById("status");
+ s.textContent="● REAPER conectado • "+Object.keys(tracks).length+" canais";
+ s.className="ok";
+ document.getElementById("clock").textContent=position;
 }
 function db(v){return v<=0?-60:Math.max(-60,20*Math.log10(v))}
 function amp(v){return Math.pow(10,Number(v)/20)}
@@ -34,12 +48,20 @@ function render(){
  }).join("");
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function refresh(){tracks={};send("TRACK;TRANSPORT")}
+function refresh(){tracks={};if(typeof wwr_req==="function")wwr_req("NTRACK;TRACK;TRANSPORT");}
 function startSurface(){
- if(typeof wwr_start!=="function"){document.getElementById("status").textContent="main.js não encontrado";return}
- wwr_start();refresh();wwr_req_recur("TRACK;TRANSPORT",500);
+ const status=document.getElementById("status");
+ if(typeof wwr_start!=="function"){status.textContent="ERRO: main.js não carregou";return}
+ if(typeof wwr_req!=="function"||typeof wwr_req_recur!=="function"){status.textContent="ERRO: API Web Remote indisponível";return}
+ wwr_req_recur("NTRACK;TRACK;TRANSPORT",500);
+ wwr_start();
+ refresh();
+ window.setTimeout(()=>{
+  if(replyCount===0){status.textContent="Sem resposta do Web Remote (/_/). Verifique se a interface foi aberta pelo servidor Web do REAPER."}
+  else if(Object.keys(tracks).length===0){status.textContent="Web Remote respondeu, mas não retornou faixas."}
+ },4000);
 }
-window.addEventListener("load",()=>{startSurface()});
+window.addEventListener("load",startSurface);
 </script>
 </head>
 <body>
