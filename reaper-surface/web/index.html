@@ -4,74 +4,92 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d16"><title>REAPER Surface Web</title>
 <style>
-:root{color-scheme:dark;--bg:#080d16;--panel:#111b2a;--panel2:#162337;--line:#26364c;--text:#edf4ff;--muted:#8ea2bd;--cyan:#27d8ee;--green:#39d98a;--amber:#ffc45c}
+:root{color-scheme:dark;--bg:#080d16;--panel:#111b2a;--panel2:#162337;--line:#26364c;--text:#edf4ff;--muted:#8ea2bd;--cyan:#27d8ee;--green:#39d98a;--amber:#ffc45c;--red:#ff647c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% -20%,#18314c 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.4 Inter,system-ui,Segoe UI,Arial,sans-serif}
 button,input{font:inherit}button{cursor:pointer;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}button:active{transform:scale(.98)}button.primary{background:linear-gradient(120deg,#087eaa,#315fce);border:0}button.active{border-color:var(--cyan);color:var(--cyan);background:#123044}
-.top{position:sticky;top:0;z-index:5;background:#080d16ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.09em}.brand b{color:var(--cyan)}.status{margin-left:auto;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}.dot.ok{background:var(--green);box-shadow:0 0 12px #39d98a88}.wrap{max-width:1600px;margin:auto;padding:16px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar input{min-width:190px;max-width:300px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.transport{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:14px}.clock{font:700 18px ui-monospace,monospace;margin:0 10px;color:var(--cyan)}.section-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}.section-head h2{font-size:16px;margin:0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.channel{background:linear-gradient(180deg,#152338,#101927);border:1px solid var(--line);border-radius:14px;padding:11px;min-width:0}.chname{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chmeta{font-size:11px;color:var(--muted);margin:3px 0 9px}.meter{height:6px;background:#26364a;border-radius:8px;overflow:hidden;margin:7px 0}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#23c78b,#d4e95b,#ff647c)}.faderbox{height:174px;display:flex;align-items:center;justify-content:center;gap:12px}.fader{writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;width:28px;height:155px;accent-color:var(--cyan)}.db{font:12px ui-monospace,monospace;color:var(--cyan);min-width:43px}.channel-actions{display:flex;gap:5px}.channel-actions button{flex:1;padding:7px 2px;font-size:11px}.hidden{display:none!important}.notice{padding:12px;border:1px dashed #49617d;border-radius:12px;color:var(--muted);margin:12px 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}.card h3{font-size:14px;margin:0 0 8px}.footer{padding:18px 0;color:var(--muted);font-size:11px;text-align:center}
-@media(max-width:600px){.wrap{padding:10px}.top{padding:10px}.transport{overflow:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.channel{padding:9px}.faderbox{height:155px}.fader{height:138px}.clock{font-size:15px}}
+.top{position:sticky;top:0;z-index:5;background:#080d16ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.brand{font-weight:850;letter-spacing:.09em}.brand b{color:var(--cyan)}.status{margin-left:auto;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}.dot.ok{background:var(--green);box-shadow:0 0 12px #39d98a88}.wrap{max-width:1600px;margin:auto;padding:16px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar input{min-width:190px;max-width:300px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.transport{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:14px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}.section-head h2{font-size:16px;margin:0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}.channel{background:linear-gradient(180deg,#152338,#101927);border:1px solid var(--line);border-radius:14px;padding:11px;min-width:0}.channel.selected{border-color:var(--cyan)}.chname{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chmeta{font-size:11px;color:var(--muted);margin:3px 0 9px}.faderbox{height:170px;display:flex;align-items:center;justify-content:center;gap:12px}.fader{writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;width:28px;height:150px;accent-color:var(--cyan)}.db{font:12px ui-monospace,monospace;color:var(--cyan);min-width:46px}.panbox{display:flex;align-items:center;gap:7px;margin:7px 0}.panbox input{width:100%;accent-color:var(--cyan)}.channel-actions{display:flex;gap:5px}.channel-actions button{flex:1;padding:7px 2px;font-size:11px}.channel-actions .on{background:#6d2334;border-color:#a83c55}.channel-actions .solo{background:#70551b;border-color:#b18a31}.channel-actions .armed{background:#6b1f32;border-color:#e94b6b}.hidden{display:none!important}.notice{padding:12px;border:1px dashed #49617d;border-radius:12px;color:var(--muted);margin:12px 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}.card h3{font-size:14px;margin:0 0 8px}.fxrow{padding:10px 0;border-top:1px solid var(--line)}.fxhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.param{display:grid;grid-template-columns:minmax(90px,1fr) 1.5fr 55px;align-items:center;gap:8px;margin:9px 0;font-size:12px}.param input{width:100%;accent-color:var(--cyan)}.footer{padding:18px 0;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:600px){.wrap{padding:10px}.top{padding:10px}.transport{overflow:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.channel{padding:9px}.faderbox{height:150px}.fader{height:132px}}
 </style></head>
 <body>
 <header class="top"><div class="brand">REAPER <b>SURFACE</b> <span class="muted">WEB</span></div><div class="status"><i class="dot" id="dot"></i><span id="conn">Bridge desconectado</span></div><button id="reconnect">Reconectar</button></header>
 <main class="wrap">
-<div class="toolbar">
-<input id="host" placeholder="http://IP_DO_PC:8080" aria-label="Endereço do Bridge">
-<input id="token" type="password" autocomplete="off" placeholder="Token do Bridge" aria-label="Token de acesso">
-<button class="primary" id="connect">Conectar</button><span class="muted" id="project">Projeto: aguardando REAPER</span>
-</div>
-<div class="transport"><button id="stop">■ Stop</button><button id="play" class="primary">▶ Play</button><button id="pause">Ⅱ Pause</button><button id="record">● REC</button><span class="clock" id="clock">--:--:--</span><span class="muted">Transporte</span></div>
+<div class="toolbar"><input id="host" placeholder="http://IP_DO_PC:8080" aria-label="Endereço do Bridge"><input id="token" type="password" autocomplete="off" placeholder="Token do Bridge" aria-label="Token de acesso"><button class="primary" id="connect">Conectar</button><span class="muted" id="project">Projeto: aguardando REAPER</span></div>
+<div class="transport"><button data-transport="transport.stop">■ Stop</button><button data-transport="transport.play" class="primary">▶ Play</button><button data-transport="transport.pause">Ⅱ Pause</button><button data-transport="transport.record">● REC</button><span class="muted" id="tempo">-- BPM</span></div>
 <nav class="tabs"><button class="active" data-tab="mixer">Mixer</button><button data-tab="fx">Racks / FX</button><button data-tab="routing">Roteamento</button><button data-tab="session">Sessão</button></nav>
-<section id="mixer"><div class="section-head"><h2>Mixer</h2><span class="muted" id="track-count">0 canais</span></div><div class="grid" id="channels"><div class="notice">Conecte ao Bridge para carregar os dados das faixas.</div></div></section>
-<section id="fx" class="hidden"><div class="section-head"><h2>Racks e efeitos</h2><span class="muted">FX da faixa selecionada</span></div><div class="cards" id="fxlist"><div class="card">Aguardando dados de FX do Bridge.</div></div></section>
-<section id="routing" class="hidden"><div class="section-head"><h2>Roteamento</h2></div><div class="cards" id="routes"><div class="card">Aguardando dados de roteamento do Bridge.</div></div></section>
-<section id="session" class="hidden"><div class="section-head"><h2>Sessão e projeto</h2></div><div class="cards"><div class="card"><h3>Conexão</h3><div id="health">Ainda não conectado.</div></div><div class="card"><h3>Projeto ativo</h3><div id="project-detail" class="muted">Aguardando dados do REAPER.</div></div></div></section>
-<div class="notice" id="hint">O token é validado localmente pelo endpoint /api/pair. A leitura do snapshot usa o cabeçalho X-Surface-Token. Não compartilhe seu token.</div>
+<section id="mixer"><div class="section-head"><h2>Mixer</h2><span class="muted" id="track-count">0 canais</span></div><div class="grid" id="channels"><div class="notice">Conecte ao Bridge para carregar os canais.</div></div></section>
+<section id="fx" class="hidden"><div class="section-head"><h2>Racks e efeitos</h2><span class="muted" id="fx-track">Selecione um canal</span></div><div class="cards" id="fxlist"><div class="card">Selecione uma faixa no mixer.</div></div></section>
+<section id="routing" class="hidden"><div class="section-head"><h2>Roteamento</h2></div><div class="notice">O script Lua enviado ainda não exporta sends, receives ou saídas físicas no snapshot e não possui comandos de roteamento. Este módulo fica reservado para a próxima ampliação do Bridge.</div></section>
+<section id="session" class="hidden"><div class="section-head"><h2>Sessão</h2></div><div class="cards"><div class="card"><h3>Conexão</h3><div id="health">Ainda não conectado.</div></div><div class="card"><h3>Projeto ativo</h3><div id="project-detail" class="muted">Aguardando dados.</div><h3 style="margin-top:14px">Estado</h3><div id="session-detail" class="muted">Aguardando dados.</div></div></div></section>
+<div class="notice" id="hint">Informe o endereço do computador e o token do arquivo token.txt. O token fica apenas nesta sessão do navegador.</div>
 <div class="footer">REAPER Surface Web • rede local • porta 8080</div>
 </main>
 <script>
 const $=s=>document.querySelector(s);
-let base=localStorage.getItem('rs-host')||'http://192.168.15.2:8080';
-let token=sessionStorage.getItem('rs-token')||'';
-let selected=0,snapshot=null,connected=false;
-$('#host').value=base;$('#token').value=token;
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['mixer','fx','routing','session'].forEach(t=>$('#'+t).classList.toggle('hidden',t!==b.dataset.tab));}));
-async function api(path,options={}){const headers={...(options.headers||{}),'X-Surface-Token':token};return fetch(base+path,{...options,headers,cache:'no-store'});}
+let base=localStorage.getItem('rs-host')||'http://192.168.15.2:8080',token='',snapshot=null,selectedGuid=null,connected=false;
+$('#host').value=base;
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['mixer','fx','routing','session'].forEach(t=>$('#'+t).classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='fx')renderFx();}));
+async function request(path,options={}){return fetch(base+path,{...options,headers:{...(options.headers||{}),'X-Surface-Token':token},cache:'no-store'});}
 async function connect(){
  base=$('#host').value.trim().replace(/\/$/,'');token=$('#token').value.trim();
  if(!/^https?:\/\//i.test(base)||!token){$('#conn').textContent='Informe endereço e token';return;}
- localStorage.setItem('rs-host',base);sessionStorage.setItem('rs-token',token);
+ localStorage.setItem('rs-host',base);
  try{
-  const health=await fetch(base+'/api/health',{cache:'no-store'});if(!health.ok)throw Error('Bridge respondeu HTTP '+health.status);
-  const pair=await fetch(base+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
-  const paired=await pair.json();if(!pair.ok||!paired.ok)throw Error(paired.error||'Token recusado');
-  connected=true;$('#dot').classList.add('ok');$('#conn').textContent='Bridge autenticado';$('#health').textContent='Conectado e autenticado na porta 8080.';
-  $('#hint').textContent='Autenticação concluída. Lendo snapshot protegido do REAPER.';
-  await loadSnapshot();
- }catch(e){connected=false;$('#dot').classList.remove('ok');$('#conn').textContent='Falha na conexão/autenticação';$('#health').textContent=e.message;$('#hint').textContent=e.message;}
+  const h=await fetch(base+'/api/health',{cache:'no-store'});if(!h.ok)throw Error('Bridge HTTP '+h.status);
+  const p=await fetch(base+'/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});const paired=await p.json();if(!p.ok||!paired.ok)throw Error(paired.error||'Token inválido');
+  connected=true;$('#dot').classList.add('ok');$('#conn').textContent='Bridge autenticado';$('#health').textContent='Autenticado • porta 8080';$('#hint').textContent='Conexão autenticada. Controles enviados à fila do ReaScript.';await loadSnapshot();
+ }catch(e){connected=false;$('#dot').classList.remove('ok');$('#conn').textContent='Falha de conexão';$('#health').textContent=e.message;$('#hint').textContent=e.message;}
 }
-async function loadSnapshot(){
- if(!connected)return;
- try{const r=await api('/api/snapshot');if(!r.ok)throw Error('Snapshot HTTP '+r.status);const d=await r.json();snapshot=d;render(d);}
- catch(e){$('#hint').textContent='Não foi possível ler snapshot: '+e.message;}
+async function sendCommand(type,trackGuid='',fxIndex='',paramIndex='',value=''){
+ if(!connected){$('#hint').textContent='Conecte e autentique o Bridge primeiro.';return;}
+ try{const r=await request('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,trackGuid,fxIndex,paramIndex,value})});const d=await r.json();if(!r.ok)throw Error(d.error||'HTTP '+r.status);$('#hint').textContent='Comando enviado: '+type+' • fila '+d.id;}
+ catch(e){$('#hint').textContent='Falha ao enviar '+type+': '+e.message;}
 }
-function tracksFrom(d){return Array.isArray(d.tracks)?d.tracks:(Array.isArray(d.snapshot?.tracks)?d.snapshot.tracks:[]);}
+async function loadSnapshot(){if(!connected)return;try{const r=await request('/api/snapshot');if(!r.ok)throw Error('Snapshot HTTP '+r.status);snapshot=await r.json();render(snapshot);}catch(e){$('#hint').textContent='Falha ao ler snapshot: '+e.message;}}
 function render(d){
- const tracks=tracksFrom(d);$('#track-count').textContent=tracks.length+' canais';
- const session=d.session||{};const pname=session.project||d.projectName||'';
- if(pname){$('#project').textContent='Projeto: '+pname;$('#project-detail').textContent=pname;}
- if(!tracks.length){$('#channels').innerHTML='<div class="notice">Bridge autenticado. Aguardando faixas no snapshot.</div>';return;}
+ const tracks=Array.isArray(d.tracks)?d.tracks:[];$('#track-count').textContent=tracks.length+' canais';
+ const s=d.session||{};$('#project').textContent='Projeto: '+(s.project||'Sem nome');$('#project-detail').textContent=s.project||'Sem projeto informado';$('#tempo').textContent=(Number(s.tempo)||0).toFixed(1)+' BPM';$('#session-detail').textContent=s.playing?'Reproduzindo':'Parado / pausado';
+ if(!tracks.length){$('#channels').innerHTML='<div class="notice">Bridge conectado. Nenhuma faixa encontrada no projeto.</div>';return;}
+ if(!selectedGuid||!tracks.some(t=>t.guid===selectedGuid))selectedGuid=tracks[0].guid;
  $('#channels').innerHTML='';
  tracks.forEach((t,i)=>{
-  const el=document.createElement('article');el.className='channel';
-  const name=t.name||t.trackName||('Track '+(i+1));
-  const vol=Number(t.volume??t.vol??1);const db=20*Math.log10(Math.max(vol,.00001));
-  el.innerHTML='<div class="chname"></div><div class="chmeta">CH '+String(i+1).padStart(2,'0')+'</div><div class="meter"><span></span></div><div class="faderbox"><input class="fader" type="range" min="0" max="1.5" step=".005"><span class="db"></span></div><div class="channel-actions"><button data-cmd="mute">MUTE</button><button data-cmd="solo">SOLO</button><button data-cmd="select">FX</button></div>';
-  el.querySelector('.chname').textContent=name;el.querySelector('.fader').value=Math.max(0,Math.min(1.5,vol));el.querySelector('.db').textContent=db.toFixed(1)+' dB';
-  el.querySelector('[data-cmd=select]').onclick=()=>{selected=i;$('#hint').textContent='Faixa selecionada: '+name+'. A integração de FX depende do formato do snapshot Lua.';};
-  el.querySelector('.fader').oninput=e=>{el.querySelector('.db').textContent=(20*Math.log10(Math.max(+e.target.value,.00001))).toFixed(1)+' dB';};
+  const el=document.createElement('article');el.className='channel'+(t.guid===selectedGuid?' selected':'');
+  const vol=Number(t.volume??1),db=20*Math.log10(Math.max(vol,.000001)),pan=Number(t.pan??0);
+  el.innerHTML='<div class="chname"></div><div class="chmeta">CH '+String(i+1).padStart(2,'0')+'</div><div class="faderbox"><input class="fader" type="range" min="0" max="2" step=".001" aria-label="Volume"><span class="db"></span></div><div class="panbox"><span>L</span><input type="range" min="-1" max="1" step=".01" aria-label="Pan"><span>R</span></div><div class="channel-actions"><button data-action="mute">MUTE</button><button data-action="solo">SOLO</button><button data-action="arm">REC ARM</button><button data-action="fx">FX</button></div>';
+  el.querySelector('.chname').textContent=t.name||('Track '+(i+1));
+  const f=el.querySelector('.fader');f.value=Math.max(0,Math.min(2,vol));el.querySelector('.db').textContent=db.toFixed(1)+' dB';
+  f.oninput=()=>el.querySelector('.db').textContent=(20*Math.log10(Math.max(+f.value,.000001))).toFixed(1)+' dB';
+  f.onchange=()=>sendCommand('track.volume',t.guid,'','',f.value);
+  const panInput=el.querySelector('.panbox input');panInput.value=pan;panInput.onchange=()=>sendCommand('track.pan',t.guid,'','',panInput.value);
+  const mute=el.querySelector('[data-action=mute]');mute.classList.toggle('on',!!t.mute);mute.onclick=()=>sendCommand('track.mute',t.guid,'','',!t.mute);
+  const solo=el.querySelector('[data-action=solo]');solo.classList.toggle('solo',!!t.solo);solo.onclick=()=>sendCommand('track.solo',t.guid,'','',!t.solo);
+  const arm=el.querySelector('[data-action=arm]');arm.classList.toggle('armed',!!t.arm);arm.onclick=()=>sendCommand('track.arm',t.guid,'','',!t.arm);
+  el.querySelector('[data-action=fx]').onclick=()=>{selectedGuid=t.guid;render(snapshot);document.querySelector('[data-tab=fx]').click();};
+  el.querySelector('.chname').onclick=()=>{selectedGuid=t.guid;render(snapshot);};
   $('#channels').appendChild(el);
  });
 }
+function renderFx(){
+ const tracks=snapshot?.tracks||[],track=tracks.find(t=>t.guid===selectedGuid);$('#fx-track').textContent=track?.name||'Selecione uma faixa';
+ const host=$('#fxlist');host.innerHTML='';
+ if(!track){host.innerHTML='<div class="card">Nenhuma faixa selecionada.</div>';return;}
+ (track.fx||[]).forEach(fx=>{
+  const card=document.createElement('article');card.className='card';const head=document.createElement('div');head.className='fxhead';
+  const title=document.createElement('strong');title.textContent=fx.name+' • '+(fx.vendor||'FX');
+  const toggle=document.createElement('button');toggle.textContent=fx.enabled?'Ligado':'Bypass';toggle.classList.toggle('active',!!fx.enabled);toggle.onclick=()=>sendCommand('fx.enabled',track.guid,fx.index,'',!fx.enabled);
+  head.append(title,toggle);card.appendChild(head);
+  (fx.parameters||[]).forEach(p=>{
+   const row=document.createElement('label');row.className='param';const name=document.createElement('span');name.textContent=p.name||('Parâmetro '+p.index);
+   const input=document.createElement('input');input.type='range';input.min='0';input.max='1';input.step='.001';input.value=Number(p.normalized)||0;
+   const value=document.createElement('span');value.textContent=p.display||Number(p.normalized).toFixed(2);
+   input.oninput=()=>value.textContent=Number(input.value).toFixed(3);
+   input.onchange=()=>sendCommand('fx.parameter',track.guid,fx.index,p.index,input.value);
+   row.append(name,input,value);card.appendChild(row);
+  });
+  host.appendChild(card);
+ });
+ if(!host.children.length)host.innerHTML='<div class="card">Esta faixa não possui FX.</div>';
+}
 $('#connect').onclick=connect;$('#reconnect').onclick=connect;
-['play','stop','pause','record'].forEach(id=>$('#'+id).onclick=()=>{$('#hint').textContent='Botão '+id.toUpperCase()+' exibido. Ainda não envio esse comando: precisamos confirmar os nomes de comandos aceitos pelo script Lua do Bridge.';});
-if(token)connect();setInterval(loadSnapshot,2000);
+document.querySelectorAll('[data-transport]').forEach(b=>b.onclick=()=>sendCommand(b.dataset.transport));
+setInterval(loadSnapshot,1000);
 </script></body></html>
